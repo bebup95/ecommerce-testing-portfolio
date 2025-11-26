@@ -1,0 +1,732 @@
+{
+	"info": {
+		"_postman_id": "6198fd63-f789-48a9-bb1a-dfb6f9a3197b",
+		"name": "E-Commerce API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "40603172"
+	},
+	"item": [
+		{
+			"name": "AUTH",
+			"item": [
+				{
+					"name": "Verify login token generation with valid credentials",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Login successful & Token received\", function () {",
+									"    pm.response.to.have.status(201);",
+									"",
+									"    var jsonData = pm.response.json();",
+									"",
+									"    // Kiểm tra có trả về token không",
+									"    pm.expect(jsonData).to.have.property('token');",
+									"",
+									"    // Lưu token vào Biến Môi Trường (Environment Variable)",
+									"    // Lưu ý: Bạn cần tạo sẵn Environment trong Postman trước",
+									"    pm.environment.set(\"user_token\", jsonData.token);",
+									"",
+									"    console.log(\"Token stored: \" + jsonData.token);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "username",
+									"value": "mor_2314",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "83r5^_",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/auth/login",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Verify login failure with invalid password",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "username",
+									"value": "mor_2314",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "wrongpassword",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/auth/login",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Verify login failure with non-existent user",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "username",
+									"value": "wronguser",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "83r5^_",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/auth/login",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Verify handling of missing username field",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "username",
+									"value": "",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "83r5^_",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/auth/login",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Verify handling of empty body",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "username",
+									"value": "",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/auth/login",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "USERS",
+			"item": [
+				{
+					"name": "Get All Users",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Verify response status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Verify response body is an array",
+									"pm.test(\"Response body is an array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"// Test 3: Verify array contains at least one user",
+									"pm.test(\"Array contains at least one user\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.length).to.be.at.least(1);",
+									"});",
+									"",
+									"// Test 4: Verify each user has required fields",
+									"pm.test(\"Each user has required fields (id, name, email, username, address)\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    ",
+									"    jsonData.forEach(function(user) {",
+									"        pm.expect(user).to.have.property('id');",
+									"        pm.expect(user).to.have.property('name');",
+									"        pm.expect(user).to.have.property('email');",
+									"        pm.expect(user).to.have.property('username');",
+									"        pm.expect(user).to.have.property('address');",
+									"    });",
+									"});",
+									"",
+									"// Test 5: Validate the structure of user objects",
+									"pm.test(\"User objects have correct structure\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    ",
+									"    jsonData.forEach(function(user) {",
+									"        // Validate id is a number",
+									"        pm.expect(user.id).to.be.a('number');",
+									"        ",
+									"        // Validate email is a string",
+									"        pm.expect(user.email).to.be.a('string');",
+									"        ",
+									"        // Validate username is a string",
+									"        pm.expect(user.username).to.be.a('string');",
+									"        ",
+									"        // Validate name object structure",
+									"        pm.expect(user.name).to.be.an('object');",
+									"        pm.expect(user.name).to.have.property('firstname');",
+									"        pm.expect(user.name).to.have.property('lastname');",
+									"        pm.expect(user.name.firstname).to.be.a('string');",
+									"        pm.expect(user.name.lastname).to.be.a('string');",
+									"        ",
+									"        // Validate address object structure",
+									"        pm.expect(user.address).to.be.an('object');",
+									"        pm.expect(user.address).to.have.property('city');",
+									"        pm.expect(user.address).to.have.property('street');",
+									"        pm.expect(user.address).to.have.property('number');",
+									"        pm.expect(user.address).to.have.property('zipcode');",
+									"        pm.expect(user.address).to.have.property('geolocation');",
+									"        ",
+									"        // Validate geolocation structure",
+									"        pm.expect(user.address.geolocation).to.be.an('object');",
+									"        pm.expect(user.address.geolocation).to.have.property('lat');",
+									"        pm.expect(user.address.geolocation).to.have.property('long');",
+									"        pm.expect(user.address.geolocation.lat).to.be.a('string');",
+									"        pm.expect(user.address.geolocation.long).to.be.a('string');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/users",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"users"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "PRODUCTS",
+			"item": [
+				{
+					"name": "Retrieve all products (Happy Path)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// 1. Kiểm tra Status Code phải là 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// 2. Kiểm tra thời gian phản hồi dưới 500ms (Hiệu năng)",
+									"pm.test(\"Response time is less than 500ms\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(500);",
+									"});",
+									"",
+									"// 3. Kiểm tra dữ liệu trả về là một Mảng (Array) và không rỗng",
+									"pm.test(\"Response is a non-empty array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"    pm.expect(jsonData.length).to.be.above(0);",
+									"});",
+									"",
+									"// 4. Kiểm tra sản phẩm đầu tiên có đủ các trường quan trọng",
+									"pm.test(\"First product has required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var firstProduct = jsonData[0];",
+									"    ",
+									"    pm.expect(firstProduct).to.have.property('id');",
+									"    pm.expect(firstProduct).to.have.property('title');",
+									"    pm.expect(firstProduct).to.have.property('price');",
+									"    pm.expect(firstProduct.price).to.be.a('number'); // Giá phải là số",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/products",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Retrieve single product with valid ID",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "",
+									"value": "",
+									"type": "text",
+									"disabled": true
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/products/1",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"products",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Retrieve product with non-existent ID (Boundary +1)",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "",
+									"value": "",
+									"type": "text",
+									"disabled": true
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/products/9999",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"products",
+								"9999"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Retrieve product with invalid ID format (String)",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "",
+									"value": "",
+									"type": "text",
+									"disabled": true
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/products/abc",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"products",
+								"abc"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create new product (Happy Path)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"test\",\n    \"price\": 13.5,\n    \"description\": \"lorem\",\n    \"image\": \"https://i.pravatar.cc\",\n    \"category\": \"electronic\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/products",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create product with missing required fields",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"test\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/products",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create product with invalid data type (String in Price)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"test\",\n    \"price\": \"free\",\n    \"description\": \"lorem\",\n    \"image\": \"https://i.pravatar.cc\",\n    \"category\": \"electronic\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/products",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create product with Negative Price (Edge Case)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"test\",\n    \"price\": -199,\n    \"description\": \"lorem\",\n    \"image\": \"https://i.pravatar.cc\",\n    \"category\": \"electronic\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/products",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"products"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "CARTS",
+			"item": [
+				{
+					"name": "Get carts for valid user",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"test\",\n    \"price\": -199,\n    \"description\": \"lorem\",\n    \"image\": \"https://i.pravatar.cc\",\n    \"category\": \"electronic\"\n}"
+						},
+						"url": {
+							"raw": "{{url}}/carts/user/1",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"carts",
+								"user",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get carts for non-existent user",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/carts/user/999",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"carts",
+								"user",
+								"999"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add new cart (Happy Path)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": 5,\n    \"date\": \"2020-02-03\",\n    \"products\": [\n        {\n            \"productId\": 5,\n            \"quantity\": 1\n        },\n        {\n            \"productId\": 1,\n            \"quantity\": 5\n        }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/carts",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"carts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add cart with empty products array",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": 5,\n    \"date\": \"2020-02-03\",\n    \"products\": []\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/carts",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"carts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add cart with quantity = 0 (Boundary)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": 5,\n    \"date\": \"2020-02-03\",\n    \"products\": [\n        {\n            \"productId\": 1,\n            \"quantity\": 0\n        }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/carts",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"carts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add cart with negative quantity (Edge)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": 5,\n    \"date\": \"2020-02-03\",\n    \"products\": [\n        {\n            \"productId\": 1,\n            \"quantity\": -1\n        }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/carts",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"carts"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
